@@ -13,12 +13,17 @@ def main():
     except (OSError, ValueError) as error:
         print(f"Ошибка загрузки данных: {error}")
         return
-    commands.show_help()
 
+    commands.show_help()
     running = True
 
     while running:
-        user_command = input("\nВведите команду: ").strip().lower()
+        try:
+            user_command = input("\nВведите команду: ").strip()
+        except EOFError:
+            print("\nВвод завершён. Завершение программы.")
+            break
+
         running = commands.process_command(user_command)
 
     print("Работа программы завершена. До свидания!")
