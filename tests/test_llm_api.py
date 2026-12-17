@@ -67,3 +67,11 @@ def test_bad_response(data):
     transport = httpx.MockTransport(lambda request: httpx.Response(200, content=data))
     with pytest.raises(ChatError):
         ChatClient(BASE, "model", "test", transport).complete([])
+
+
+def test_unreadable_settings(tmp_path, monkeypatch):
+    path = tmp_path / ".env"
+    path.write_bytes(b"\xff")
+    monkeypatch.setattr(llm_api, "ENV_FILE", path)
+    with pytest.raises(ChatError, match="прочитать"):
+        ChatClient.from_env()

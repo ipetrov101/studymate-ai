@@ -139,3 +139,18 @@ def test_search_topic_no_results():
 def test_search_topic_rejects_empty_query():
     with pytest.raises(ValueError):
         topic_api.search_topic("   ")
+
+
+@pytest.mark.parametrize("data", [{}, {"pages": [None]}])
+def test_invalid_page_structure(data):
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=data))
+    with pytest.raises(topic_api.TopicResponseError):
+        topic_api.search_topic("Python", transport)
+
+
+def test_optional_description():
+    page = {"key": "Python", "title": "Python", "excerpt": "Язык", "description": None}
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, json={"pages": [page]})
+    )
+    assert topic_api.search_topic("Python", transport)[0]["description"] == ""
