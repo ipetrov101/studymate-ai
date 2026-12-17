@@ -7,3 +7,9 @@ data/
 .pytest_cache/
 .coverage
 htmlcov/
+
+.env
+.env.*
+!.env.example
+coverage.xml
+.coverage.*
