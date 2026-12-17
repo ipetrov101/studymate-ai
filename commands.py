@@ -2,6 +2,8 @@ from datetime import datetime
 
 import tasks
 import topic_api
+from chat import Chat
+from llm_api import ChatClient, ChatError
 
 
 def show_help():
@@ -11,6 +13,7 @@ def show_help():
     print("list  - показать все задачи")
     print("done  - отметить задачу выполненной")
     print("topic - найти информацию по учебной теме")
+    print("chat  - открыть чат с наставником по Python (/clear, /exit)")
     print("help  - показать справку")
     print("exit  - завершить программу")
 
@@ -97,6 +100,36 @@ def handle_topic(query):
         print(f"Источник: {result['url']}")
 
 
+def handle_chat():
+    """Ведёт диалог до выхода в главное меню."""
+    try:
+        dialog = Chat(ChatClient.from_env())
+    except ChatError as error:
+        print(f"Чат недоступен. {error}")
+        return
+
+    print("Чат по Python. /clear — очистить историю, /exit — вернуться в меню.")
+    while True:
+        try:
+            question = input("Вы: ").strip()
+        except EOFError:
+            return
+        if not question:
+            continue
+        if question == "/exit":
+            return
+        if question == "/clear":
+            dialog.clear()
+            print("История чата очищена.")
+        elif question.startswith("/"):
+            print("Доступные команды чата: /clear и /exit без аргументов.")
+        else:
+            try:
+                print("StudyMate AI:", dialog.ask(question))
+            except ChatError as error:
+                print(f"Ошибка чата: {error}")
+
+
 def process_command(command):
     """Обрабатывает введённую пользователем команду."""
     parts = command.strip().split(maxsplit=1)
@@ -107,7 +140,13 @@ def process_command(command):
     command_name = parts[0].lower()
     argument = parts[1].strip() if len(parts) > 1 else ""
 
-    if command_name == "add":
+    if argument and command_name in {"add", "list", "done", "help", "exit", "chat"}:
+        print(f"Команда {command_name} не принимает аргументов.")
+        return True
+
+    if command_name == "chat":
+        handle_chat()
+    elif command_name == "add":
         handle_add()
     elif command_name == "list":
         handle_list()

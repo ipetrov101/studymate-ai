@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from chat import Chat, SYSTEM_PROMPT
+from chat import SYSTEM_PROMPT, Chat
 from llm_api import ChatClient, ChatError
 
 
